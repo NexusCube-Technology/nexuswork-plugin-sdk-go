@@ -118,6 +118,27 @@ func TestServerRoutesAndSignedRequest(t *testing.T) {
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"ENG-1"`) {
 		t.Fatalf("scheduled-job 响应异常：code=%d body=%s", rec.Code, rec.Body.String())
 	}
+
+	// POST /mcp-tool 兼容宿主标准 arguments 键并自动对齐至 Args
+	srv.OnMCPTool = func(_ context.Context, req MCPToolRequest) (*MCPToolResult, error) {
+		key, _ := req.Args["issueKey"].(string)
+		return &MCPToolResult{OK: true, Text: "got:" + key}, nil
+	}
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/mcp-tool", strings.NewReader(`{"pluginKey":"demo_sync","toolName":"get_issue","arguments":{"issueKey":"SAM1-10"}}`)))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"got:SAM1-10"`) {
+		t.Fatalf("mcp-tool arguments 对齐异常：code=%d body=%s", rec.Code, rec.Body.String())
+	}
+
+	// POST /page 宿主标准独立页面路由
+	srv.OnWorkspacePage = func(_ context.Context, req WorkspacePageRequest) (*WorkspacePageContent, error) {
+		return &WorkspacePageContent{PageKey: req.PageKey, Title: "Dashboard"}, nil
+	}
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/page", strings.NewReader(`{"pluginKey":"demo_sync","pageKey":"overview"}`)))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"Dashboard"`) {
+		t.Fatalf("/page 路由响应异常：code=%d body=%s", rec.Code, rec.Body.String())
+	}
 }
 
 func TestMaskSensitiveAndEntityMappingConfig(t *testing.T) {

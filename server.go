@@ -60,6 +60,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/entity-hook", s.handleEntityHook)
 	mux.HandleFunc("/scheduled-job", s.handleScheduledJob)
 	mux.HandleFunc("/webhook", s.handleWebhook)
+	mux.HandleFunc("/page", s.handleWorkspacePage)
 	mux.HandleFunc("/workspace-page", s.handleWorkspacePage)
 	return mux
 }
@@ -282,6 +283,12 @@ func (s *Server) handleMCPTool(w http.ResponseWriter, r *http.Request) {
 	var req MCPToolRequest
 	if !s.readAndVerify(w, r, &req, func() string { return req.Config.Get("signingSecret") }) {
 		return
+	}
+	// 双向对齐宿主的 arguments 字段与历史 args 字段，插件业务代码读取 req.Arguments 或 req.Args 均可无缝命中
+	if len(req.Arguments) > 0 && len(req.Args) == 0 {
+		req.Args = req.Arguments
+	} else if len(req.Args) > 0 && len(req.Arguments) == 0 {
+		req.Arguments = req.Args
 	}
 	if s.OnMCPTool == nil {
 		writeJSON(w, http.StatusNotImplemented, MCPToolResult{OK: false, IsError: true, Error: "插件未实现 mcp_tool 切面"})

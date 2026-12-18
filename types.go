@@ -483,12 +483,13 @@ type PromptContextResponse struct {
 	Snippets []PromptContextSnippet `json:"snippets"`
 }
 
-// MCPToolRequest POST /mcp-tool 独立 MCP 工具请求
+// MCPToolRequest POST /mcp-tool 独立 MCP 工具请求（宿主协议标准键名为 arguments，同时兼容 args）
 type MCPToolRequest struct {
 	PluginKey string         `json:"pluginKey"`
 	Workspace string         `json:"workspace"`
 	ToolName  string         `json:"toolName"`
-	Args      map[string]any `json:"args"`
+	Arguments map[string]any `json:"arguments,omitempty"`
+	Args      map[string]any `json:"args,omitempty"`
 	Entity    *EntityContext `json:"entity,omitempty"`
 	Config    ConfigMap      `json:"config"`
 }
