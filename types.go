@@ -397,6 +397,20 @@ type PanelRequest struct {
 	Config    ConfigMap     `json:"config"`
 }
 
+// PanelResourceView 多资源绑定时单个资源（如单个 Jenkins Job / Git 仓库）的独立卡片视图
+type PanelResourceView struct {
+	ResourceID     string               `json:"resourceId"`
+	Title          string               `json:"title"`
+	Subtitle       string               `json:"subtitle,omitempty"`
+	BoundResource  ExternalLinkSnapshot `json:"boundResource"`
+	WebhookManaged bool                 `json:"webhookManaged,omitempty"`
+	WebhookHookID  string               `json:"webhookHookId,omitempty"`
+	Sections       []PanelSection       `json:"sections,omitempty"`
+	Items          []PanelItem          `json:"items"`
+	Actions        []PanelAction        `json:"actions,omitempty"`
+	Warning        string               `json:"warning,omitempty"`
+}
+
 // PanelCard POST /panel 实体面板响应
 type PanelCard struct {
 	Headline                string                 `json:"headline"`
@@ -407,6 +421,7 @@ type PanelCard struct {
 	BindResourceType        string                 `json:"bindResourceType,omitempty"`
 	BindResourceCardinality string                 `json:"bindResourceCardinality,omitempty"` // single | multiple
 	BindResourceHint        string                 `json:"bindResourceHint,omitempty"`
+	ResourceViews           []PanelResourceView    `json:"resourceViews,omitempty"`
 	Sections                []PanelSection         `json:"sections,omitempty"`
 	Items                   []PanelItem            `json:"items"`
 	Blocks                  []PanelUIBlock         `json:"blocks,omitempty"`
